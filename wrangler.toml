@@ -1,0 +1,8 @@
+name = "survey-redirect"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+routes = [
+  { pattern = "jouw-domein.nl", custom_domain = true },
+  { pattern = "www.jouw-domein.nl", custom_domain = true },
+]
