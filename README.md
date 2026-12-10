@@ -1,23 +1,30 @@
 # Castor survey randomiser
 
-Castor kan geen twee vragenlijsten willekeurig verdelen vanuit één uitnodiging. Deze template lost dat op met een Cloudflare Worker: deelnemers openen één link (`jouw-domein.nl/vragenlijst`) en worden doorgestuurd naar een willekeurige Castor-survey uit een lijst. Alles gaat via GitHub Actions, je hoeft niets lokaal te installeren.
+To send participants to a randomly chosen survey in Castor, you can use this script. Participants open a single link and are redirected to one survey from a list you define. It runs as a Cloudflare Worker and is deployed entirely through GitHub Actions, so nothing has to be installed locally.
 
-## Gebruik
+| URL | Redirects to |
+|---|---|
+| `your-domain.org/` | random survey from pool `"/"` (top level) |
+| `your-domain.org/survey-2` | random survey from pool `"survey-2"` |
 
-1. Klik op **Use this template** en maak je eigen (privé) repo.
-2. Pas in de repo aan (potloodje op GitHub):
-   - `src/surveys.js`: zet je Castor open-survey-links in een pool. De key is het pad in de URL; voeg meer keys toe voor meer pools.
-   - `wrangler.toml`: vervang `jouw-domein.nl` door je eigen domein.
-3. Voeg onder **Settings → Secrets and variables → Actions** twee secrets toe:
-   - `CLOUDFLARE_ACCOUNT_ID`: te vinden op de Workers & Pages-overzichtspagina in Cloudflare.
-   - `CLOUDFLARE_API_TOKEN`: Cloudflare → My Profile → API Tokens → template "Edit Cloudflare Workers", plus Zone → Workers Routes → Edit en Zone → DNS → Edit voor jouw domein.
-4. Commit naar `main`. De workflow draait de tests en deployt automatisch. Opnieuw deployen kan via **Actions → Deploy → Run workflow**.
+Any other path returns 404.
 
-Voorwaarde: het domein staat als zone in je Cloudflare-account (nameservers wijzen naar Cloudflare).
+## Setup
 
-## Gedrag
+1. Click **Use this template** and create your own (private) repository.
+2. Edit these files in the repository:
+   - `src/surveys.js`: put your Castor open-survey links in one or more pools. The key `"/"` is the top-level URL of your domain; any other key is a path (`"survey-2"` becomes `your-domain.org/survey-2`). Remove pools you do not need.
+   - `wrangler.toml`: replace `your-domain.org` with your own domain.
+3. Add two secrets under **Settings → Secrets and variables → Actions**:
+   - `CLOUDFLARE_ACCOUNT_ID`: shown on the Workers & Pages overview page in Cloudflare.
+   - `CLOUDFLARE_API_TOKEN`: Cloudflare → My Profile → API Tokens → use the "Edit Cloudflare Workers" template and add Zone → Workers Routes → Edit and Zone → DNS → Edit for your domain.
+4. Commit to `main`. The workflow runs the tests and deploys. You can also run it manually via **Actions → Deploy → Run workflow**.
 
-- Elke bezoek is een nieuwe, uniform willekeurige keuze (302, geen cache).
-- Een deelnemer die ververst kan een andere vragenlijst krijgen.
-- Onbekende paden geven een 404.
-- Aanpassen van de links = commit naar `main`, de workflow doet de rest.
+Prerequisite: your domain is a zone in your Cloudflare account (nameservers pointing to Cloudflare).
+
+## Behaviour
+
+- Every visit is an independent, uniformly random draw (302 redirect, `Cache-Control: no-store`).
+- A participant who reloads may end up in a different survey.
+- Paths are case-insensitive and ignore a trailing slash.
+- Changing the survey links is a commit to `main`; the workflow does the rest.

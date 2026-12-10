@@ -12,7 +12,7 @@ function randomIndex(n) {
 
 export function handleRequest(request, surveys = SURVEYS) {
   const url = new URL(request.url);
-  const slug = url.pathname.replace(/^\/+|\/+$/g, "").toLowerCase();
+  const slug = url.pathname.replace(/^\/+|\/+$/g, "").toLowerCase() || "/";
   const pool = Object.hasOwn(surveys, slug) ? surveys[slug] : undefined;
 
   if (!pool || pool.length === 0) {
